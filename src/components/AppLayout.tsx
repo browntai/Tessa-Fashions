@@ -19,6 +19,8 @@ import { LayoutDashboard, ShoppingCart, Scissors, Shirt, User, Users } from 'luc
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { UserRole } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { PanelLeft } from 'lucide-react';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -56,6 +58,11 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
   const currentNavItems = navItems[role] || [];
   
   const getPageLabel = () => {
+    // Exact match first
+    const exactMatch = allNavItems.find(item => item.href === pathname);
+    if (exactMatch) return exactMatch.label;
+
+    // Then check for prefix match for nested pages
     const item = allNavItems.find(item => pathname.startsWith(item.href) && item.href !== '/');
     if (item) return item.label;
 
@@ -70,10 +77,10 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
       <div className="flex min-h-screen">
         <Sidebar>
           <SidebarHeader>
-            <div className="flex items-center gap-2">
-              <TessaFashionsLogo className="w-8 h-8" />
-              <span className="font-headline text-xl font-bold">Tessa Fashions</span>
-            </div>
+             <div className="flex items-center gap-2">
+                <TessaFashionsLogo className="w-8 h-8" />
+                <span className="font-headline text-xl font-bold group-data-[collapsible=icon]:hidden">Tessa Fashions</span>
+             </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -81,7 +88,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname.startsWith(item.href)}
+                    isActive={pathname === item.href}
                     tooltip={{ children: item.label, side: 'right' }}
                   >
                     <Link href={item.href}>
@@ -93,15 +100,30 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
               ))}
             </SidebarMenu>
           </SidebarContent>
+           <SidebarHeader>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={pathname.startsWith('/profile')}
+                        tooltip={{ children: "Profile", side: 'right' }}
+                    >
+                        <Link href="/profile">
+                        <User />
+                        <span>Profile</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+           </SidebarHeader>
         </Sidebar>
         <SidebarInset className="flex flex-col">
           <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
             <div className="flex items-center gap-2">
-              {isMobile && (
                 <SidebarTrigger>
-                  <TessaFashionsLogo className="w-6 h-6" />
+                  <PanelLeft className="w-5 h-5" />
+                  <span className="sr-only">Toggle Sidebar</span>
                 </SidebarTrigger>
-              )}
               <h1 className="text-xl font-semibold font-headline">
                 {getPageLabel()}
               </h1>
