@@ -6,12 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 const chartData = [
-  { month: 'Jan', sales: 1200 },
-  { month: 'Feb', sales: 1800 },
-  { month: 'Mar', sales: 2200 },
-  { month: 'Apr', sales: 1900 },
-  { month: 'May', sales: 2500 },
-  { month: 'Jun', sales: 2800 },
+  { month: 'Jan', sales: 0 },
+  { month: 'Feb', sales: 0 },
+  { month: 'Mar', sales: 0 },
+  { month: 'Apr', sales: 0 },
+  { month: 'May', sales: 0 },
+  { month: 'Jun', sales: 0 },
 ];
 
 const chartConfig = {
