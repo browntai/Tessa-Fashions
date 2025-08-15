@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import {
@@ -13,13 +13,25 @@ import {
 } from '@/components/ui/dialog';
 import { ClothingTable } from '../components/ClothingTable';
 import { ClothingForm } from '../components/ClothingForm';
-import { initialClothingItems } from '@/lib/data';
 import type { ClothingItem } from '@/lib/types';
+import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 export default function ClothingPage() {
-  const [clothingItems, setClothingItems] = useState<ClothingItem[]>(initialClothingItems);
+  const [clothingItems, setClothingItems] = useState<ClothingItem[]>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<ClothingItem | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "clothing"), (snapshot) => {
+        const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as ClothingItem));
+        setClothingItems(items);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const handleAddItem = () => {
     setSelectedItem(null);
@@ -31,15 +43,18 @@ export default function ClothingPage() {
     setIsFormOpen(true);
   }
 
-  const handleDeleteItem = (id: string) => {
-    setClothingItems(prev => prev.filter(item => item.id !== id));
+  const handleDeleteItem = async (id: string) => {
+    if (!id) return;
+    await deleteDoc(doc(db, "clothing", id));
   };
   
-  const handleFormSubmit = (data: ClothingItem) => {
-    if (selectedItem) {
-        setClothingItems(prev => prev.map(item => item.id === data.id ? data : item));
+  const handleFormSubmit = async (data: Omit<ClothingItem, 'id'> | ClothingItem) => {
+    if ('id' in data && data.id) {
+        const docRef = doc(db, "clothing", data.id);
+        const { id, ...updateData } = data;
+        await updateDoc(docRef, updateData);
     } else {
-        setClothingItems(prev => [data, ...prev]);
+        await addDoc(collection(db, "clothing"), data);
     }
     setIsFormOpen(false);
     setSelectedItem(null);
@@ -77,6 +92,7 @@ export default function ClothingPage() {
         data={clothingItems} 
         onEdit={handleEditItem}
         onDelete={handleDeleteItem}
+        isLoading={isLoading}
         />
     </div>
   );

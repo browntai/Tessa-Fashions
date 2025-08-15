@@ -4,15 +4,8 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-
-const chartData = [
-  { month: 'Jan', sales: 0 },
-  { month: 'Feb', sales: 0 },
-  { month: 'Mar', sales: 0 },
-  { month: 'Apr', sales: 0 },
-  { month: 'May', sales: 0 },
-  { month: 'Jun', sales: 0 },
-];
+import type { Sale } from '@/lib/types';
+import { useMemo } from 'react';
 
 const chartConfig = {
   sales: {
@@ -21,7 +14,41 @@ const chartConfig = {
   },
 };
 
-export function MonthlyTrendsChart() {
+interface MonthlyTrendsChartProps {
+    sales: Sale[];
+}
+
+export function MonthlyTrendsChart({ sales }: MonthlyTrendsChartProps) {
+  const chartData = useMemo(() => {
+    const monthlySales: { [key: string]: number } = {
+      'Jan': 0, 'Feb': 0, 'Mar': 0, 'Apr': 0, 'May': 0, 'Jun': 0,
+      'Jul': 0, 'Aug': 0, 'Sep': 0, 'Oct': 0, 'Nov': 0, 'Dec': 0,
+    };
+    
+    sales.forEach(sale => {
+        const month = new Date(sale.date).toLocaleString('default', { month: 'short' });
+        if(monthlySales[month] !== undefined) {
+            monthlySales[month] += sale.price;
+        }
+    });
+
+    const currentMonthIndex = new Date().getMonth();
+    const monthOrder = Object.keys(monthlySales);
+
+    // Get last 6 months including current
+    const last6Months = Array.from({ length: 6 }, (_, i) => {
+      const monthIndex = (currentMonthIndex - i + 12) % 12;
+      return monthOrder[monthIndex];
+    }).reverse();
+
+
+    return last6Months.map(month => ({
+      month,
+      sales: monthlySales[month] || 0
+    }));
+
+  }, [sales]);
+  
   return (
     <Card>
       <CardHeader>
@@ -47,7 +74,7 @@ export function MonthlyTrendsChart() {
                 <Tooltip
                     cursor={{ fill: 'hsl(var(--muted))' }}
                     content={<ChartTooltipContent
-                        formatter={(value) => `Ksh${value}`}
+                        formatter={(value) => `Ksh${Number(value).toLocaleString()}`}
                         indicator="dot"
                     />}
                 />

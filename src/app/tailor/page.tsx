@@ -1,23 +1,40 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { TailoredOrder } from '@/lib/types';
-import { initialTailoredOrders } from '@/lib/data';
 import { OrdersTable } from './components/OrdersTable';
 import { OrderForm } from './components/OrderForm';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { collection, addDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 export default function TailorDashboard() {
-  const [orders, setOrders] = useState<TailoredOrder[]>(initialTailoredOrders);
+  const [orders, setOrders] = useState<TailoredOrder[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleAddOrder = (order: Omit<TailoredOrder, 'id' | 'date'>) => {
-    const newOrder: TailoredOrder = {
-      ...order,
-      id: `to${Date.now()}`,
-      date: new Date(),
-    };
-    setOrders((prev) => [newOrder, ...prev]);
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "tailoredOrders"), (snapshot) => {
+        const ordersData = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                date: data.date.toDate()
+            } as TailoredOrder;
+        }).sort((a,b) => b.date.getTime() - a.date.getTime());
+        setOrders(ordersData);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const handleAddOrder = async (order: Omit<TailoredOrder, 'id' | 'date'>) => {
+    await addDoc(collection(db, 'tailoredOrders'), {
+        ...order,
+        date: serverTimestamp(),
+    });
   };
 
   return (
@@ -36,7 +53,7 @@ export default function TailorDashboard() {
         </CardContent>
       </Card>
       <div className="md:col-span-2">
-        <OrdersTable data={orders} />
+        <OrdersTable data={orders} isLoading={isLoading} />
       </div>
     </div>
   );

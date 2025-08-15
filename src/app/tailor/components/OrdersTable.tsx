@@ -12,12 +12,37 @@ import {
 } from '@/components/ui/table';
 import type { TailoredOrder } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface OrdersTableProps {
   data: TailoredOrder[];
+  isLoading: boolean;
 }
 
-export function OrdersTable({ data }: OrdersTableProps) {
+export function OrdersTable({ data, isLoading }: OrdersTableProps) {
+  if (isLoading) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Tailored Order History</CardTitle>
+            </CardHeader>
+            <CardContent>
+                 <div className="space-y-4">
+                    {[...Array(3)].map((_, i) => (
+                        <div key={i} className="flex items-center space-x-4">
+                            <Skeleton className="h-16 w-16 rounded-md" />
+                            <div className="space-y-2 flex-1">
+                                <Skeleton className="h-4 w-3/4" />
+                                <Skeleton className="h-4 w-1/2" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+  }
+  
   return (
     <Card>
         <CardHeader>
@@ -34,7 +59,13 @@ export function OrdersTable({ data }: OrdersTableProps) {
                 </TableRow>
             </TableHeader>
             <TableBody>
-                {data.map((order) => (
+                {data.length === 0 ? (
+                    <TableRow>
+                        <TableCell colSpan={4} className="text-center h-24">
+                            No tailored orders recorded yet.
+                        </TableCell>
+                    </TableRow>
+                ) : data.map((order) => (
                 <TableRow key={order.id}>
                     <TableCell className="hidden sm:table-cell">
                     <Image
@@ -51,7 +82,7 @@ export function OrdersTable({ data }: OrdersTableProps) {
                     </TableCell>
                     <TableCell>Ksh{order.price.toFixed(2)}</TableCell>
                     <TableCell className="hidden md:table-cell">
-                        {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(order.date)}
+                        {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(order.date))}
                     </TableCell>
                 </TableRow>
                 ))}

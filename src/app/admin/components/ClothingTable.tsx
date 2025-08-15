@@ -33,14 +33,41 @@ import {
 } from "@/components/ui/alert-dialog"
 import type { ClothingItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ClothingTableProps {
   data: ClothingItem[];
   onEdit: (item: ClothingItem) => void;
   onDelete: (id: string) => void;
+  isLoading: boolean;
 }
 
-export function ClothingTable({ data, onEdit, onDelete }: ClothingTableProps) {
+export function ClothingTable({ data, onEdit, onDelete, isLoading }: ClothingTableProps) {
+  if (isLoading) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">All Dresses</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-4">
+                    {[...Array(5)].map((_, i) => (
+                        <div key={i} className="flex items-center space-x-4">
+                            <Skeleton className="h-16 w-16 rounded-md" />
+                            <div className="space-y-2 flex-1">
+                                <Skeleton className="h-4 w-3/4" />
+                                <Skeleton className="h-4 w-1/2" />
+                            </div>
+                            <Skeleton className="h-8 w-24" />
+                            <Skeleton className="h-8 w-24" />
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    )
+  }
+  
   return (
     <Card>
       <CardHeader>
@@ -60,7 +87,13 @@ export function ClothingTable({ data, onEdit, onDelete }: ClothingTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.map((item) => (
+            {data.length === 0 ? (
+                 <TableRow>
+                    <TableCell colSpan={5} className="text-center h-24">
+                        No dresses found. Add a new one to get started.
+                    </TableCell>
+                </TableRow>
+            ) : data.map((item) => (
               <TableRow key={item.id}>
                 <TableCell className="hidden sm:table-cell">
                   <Image

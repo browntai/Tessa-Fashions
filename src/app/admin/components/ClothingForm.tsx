@@ -26,7 +26,6 @@ const colorSchema = z.object({
 });
 
 const formSchema = z.object({
-  id: z.string().optional(),
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   description: z.string().min(10, 'Description is required.'),
   category: z.enum(['ready-made', 'tailored']),
@@ -43,7 +42,7 @@ const formSchema = z.object({
 type ClothingFormValues = z.infer<typeof formSchema>;
 
 interface ClothingFormProps {
-  onSubmit: (data: ClothingItem) => void;
+  onSubmit: (data: Omit<ClothingItem, 'id'> | ClothingItem) => void;
   initialData?: ClothingItem | null;
   onClose: () => void;
 }
@@ -58,7 +57,6 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
   const form = useForm<ClothingFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      id: initialData?.id || undefined,
       name: initialData?.name || '',
       description: initialData?.description || '',
       category: initialData?.category || 'ready-made',
@@ -138,10 +136,7 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
   }, [isCameraOpen, toast]);
 
   const processSubmit = (data: ClothingFormValues) => {
-    const finalData: ClothingItem = {
-      ...data,
-      id: initialData?.id || `d${Date.now()}`,
-    };
+    const finalData = initialData ? { ...data, id: initialData.id } : data;
     onSubmit(finalData);
   };
   

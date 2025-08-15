@@ -1,24 +1,49 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Sale, ClothingItem } from '@/lib/types';
-import { initialSales, initialClothingItems } from '@/lib/data';
 import { SalesTable } from './components/SalesTable';
 import { SaleForm } from './components/SaleForm';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { collection, addDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 export default function SalesManagerDashboard() {
-  const [sales, setSales] = useState<Sale[]>(initialSales);
-  const [clothingItems] = useState<ClothingItem[]>(initialClothingItems);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [clothingItems, setClothingItems] = useState<ClothingItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleAddSale = (sale: Omit<Sale, 'id' | 'date'>) => {
-    const newSale: Sale = {
-      ...sale,
-      id: `s${Date.now()}`,
-      date: new Date(),
-    };
-    setSales((prev) => [newSale, ...prev]);
+  useEffect(() => {
+    const unsubSales = onSnapshot(collection(db, "sales"), (snapshot) => {
+        const salesData = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                date: data.date.toDate() 
+            } as Sale;
+        }).sort((a,b) => b.date.getTime() - a.date.getTime());
+        setSales(salesData);
+        if (isLoading) setIsLoading(false);
+    });
+
+    const unsubClothing = onSnapshot(collection(db, "clothing"), (snapshot) => {
+        const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as ClothingItem));
+        setClothingItems(items);
+    });
+
+    return () => {
+        unsubSales();
+        unsubClothing();
+    }
+  }, [isLoading]);
+
+  const handleAddSale = async (sale: Omit<Sale, 'id' | 'date'>) => {
+    await addDoc(collection(db, 'sales'), {
+        ...sale,
+        date: serverTimestamp(),
+    });
   };
 
   return (
@@ -37,7 +62,7 @@ export default function SalesManagerDashboard() {
         </CardContent>
       </Card>
       <div className="md:col-span-2">
-        <SalesTable data={sales} clothingItems={clothingItems} />
+        <SalesTable data={sales} clothingItems={clothingItems} isLoading={isLoading}/>
       </div>
     </div>
   );
