@@ -11,12 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import type { ClothingItem } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Sparkles, Trash2, X } from 'lucide-react';
-import { getDressInfo } from '@/app/actions';
-import { useState } from 'react';
-import { useToast } from '@/hooks/use-toast';
+import { PlusCircle, Trash2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Label } from '@/components/ui/label';
 
 const colorSchema = z.object({
     id: z.string(),
@@ -48,10 +44,6 @@ interface ClothingFormProps {
 }
 
 export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormProps) {
-  const [photoForAi, setPhotoForAi] = useState<string | null>(null);
-  const [isAiLoading, setIsAiLoading] = useState(false);
-  const { toast } = useToast();
-
   const form = useForm<ClothingFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -73,39 +65,11 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
   });
   
   const tags = form.watch('tags');
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoForAi(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleGenerateDescription = async () => {
-    if (!photoForAi) {
-        toast({
-            variant: "destructive",
-            title: "No Photo Selected",
-            description: "Please upload a photo to generate a description.",
-        });
-        return;
-    }
-    setIsAiLoading(true);
-    const result = await getDressInfo(photoForAi);
-    setIsAiLoading(false);
-
-    if (result.error) {
-        toast({ variant: "destructive", title: "AI Error", description: result.error });
-    } else {
-        if(result.description) form.setValue('description', result.description, { shouldValidate: true });
-        if(result.tags) form.setValue('tags', result.tags, { shouldValidate: true });
-        toast({ title: "AI Generation Complete", description: "Description and tags have been populated." });
-    }
-  };
+  
+  const handleTagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newTags = e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag !== '');
+    form.setValue('tags', newTags, { shouldValidate: true });
+  }
 
   const processSubmit = (data: ClothingFormValues) => {
     const finalData: ClothingItem = {
@@ -121,16 +85,6 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
         <ScrollArea className="h-[65vh]">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-4">
               <div className="space-y-4">
-                <div className="p-4 border-2 border-dashed rounded-lg text-center">
-                    <Label htmlFor="ai-photo" className="font-body">Photo for AI Generation</Label>
-                    <Input id="ai-photo" type="file" accept="image/*" onChange={handleFileChange} className="mt-2"/>
-                    {photoForAi && <p className="text-xs text-muted-foreground mt-2">Photo ready for AI.</p>}
-                    <Button type="button" onClick={handleGenerateDescription} disabled={!photoForAi || isAiLoading} className="mt-2 w-full" variant="outline">
-                        <Sparkles className={`mr-2 h-4 w-4 ${isAiLoading ? 'animate-spin' : ''}`} />
-                        {isAiLoading ? 'Generating...' : 'Generate Description & Tags'}
-                    </Button>
-                </div>
-                
                 <FormField control={form.control} name="name" render={({ field }) => (
                     <FormItem><FormLabel>Dress Name</FormLabel><FormControl><Input placeholder="e.g., Summer Floral Sundress" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
@@ -142,13 +96,21 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
                 <FormField control={form.control} name="tags" render={() => (
                     <FormItem>
                       <FormLabel>Tags</FormLabel>
-                      <FormControl>
-                        <div className="p-3 border rounded-md min-h-[40px] flex flex-wrap gap-2">
-                          {tags.length > 0 ? tags.map((tag, i) => (
-                            <Badge key={i} variant="secondary">{tag}</Badge>
-                          )) : <p className="text-sm text-muted-foreground">AI-generated tags will appear here.</p>}
-                        </div>
+                       <FormControl>
+                        <Input 
+                          placeholder="e.g., summer, floral, casual" 
+                          defaultValue={tags.join(', ')}
+                          onChange={handleTagsChange}
+                        />
                       </FormControl>
+                      <FormDescription>
+                        Enter tags separated by commas.
+                      </FormDescription>
+                      <div className="flex flex-wrap gap-2 pt-2">
+                          {tags.map((tag, i) => (
+                            <Badge key={i} variant="secondary">{tag}</Badge>
+                          ))}
+                      </div>
                       <FormMessage />
                     </FormItem>
                 )} />
