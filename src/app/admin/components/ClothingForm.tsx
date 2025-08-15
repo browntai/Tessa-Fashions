@@ -187,15 +187,15 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
                     <FormItem>
                       <FormLabel>Sample Photo</FormLabel>
                       <FormControl>
-                         <div className="w-full aspect-[3/4] rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                         <div className="w-full max-w-sm aspect-square rounded-md bg-muted flex items-center justify-center overflow-hidden">
                            {photoUrl ? (
-                             <Image src={photoUrl} alt="Dress sample" width={600} height={800} className="object-cover w-full h-full" />
+                             <Image src={photoUrl} alt="Dress sample" width={400} height={400} className="object-cover w-full h-full" />
                            ) : (
                              <span className="text-muted-foreground text-sm">Photo Preview</span>
                            )}
                          </div>
                       </FormControl>
-                      <div className="grid grid-cols-2 gap-2 mt-2">
+                      <div className="grid grid-cols-2 gap-2 mt-2 max-w-sm">
                           <Button type="button" variant="outline" asChild>
                               <label htmlFor="file-upload" className="cursor-pointer">
                                   <FileImage className="mr-2" /> Upload Photo
@@ -281,5 +281,3 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
     </Form>
   );
 }
-
-    
