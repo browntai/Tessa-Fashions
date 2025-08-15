@@ -2,7 +2,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -27,19 +27,40 @@ export function UserNav() {
   const router = useRouter();
   const [role, setRole] = useState<UserRole | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [key, setKey] = useState(0);
 
   useEffect(() => {
     const savedRole = localStorage.getItem('userRole') as UserRole;
     const savedName = localStorage.getItem('displayName');
+    const savedPhoto = localStorage.getItem('photoUrl');
+    
     if (savedRole) {
       setRole(savedRole);
       setDisplayName(savedName);
+      setPhotoUrl(savedPhoto);
     }
-  }, []);
+
+    const handleStorageChange = () => {
+        setKey(prev => prev + 1); // just to force re-render
+        const newName = localStorage.getItem('displayName');
+        const newPhoto = localStorage.getItem('photoUrl');
+        setDisplayName(newName);
+        setPhotoUrl(newPhoto);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+    };
+
+  }, [key]);
 
   const handleLogout = () => {
     localStorage.removeItem('userRole');
     localStorage.removeItem('displayName');
+    localStorage.removeItem('photoUrl');
     router.push('/login');
   };
 
@@ -54,6 +75,7 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
+            <AvatarImage src={photoUrl || undefined} alt={displayName || 'User Avatar'} />
             <AvatarFallback className="bg-primary text-primary-foreground">{userInitial}</AvatarFallback>
           </Avatar>
         </Button>
