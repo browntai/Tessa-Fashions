@@ -16,6 +16,7 @@ import {
 import { User, LogOut } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 function capitalize(str: string) {
     if (!str) return '';
@@ -64,9 +65,11 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+                <User className="mr-2 h-4 w-4" />
+                <span>Profile</span>
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

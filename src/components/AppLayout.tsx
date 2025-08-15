@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { UserNav } from '@/components/UserNav';
-import { LayoutDashboard, ShoppingCart, Scissors, Shirt } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Scissors, Shirt, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { UserRole } from '@/lib/types';
@@ -37,9 +37,16 @@ const navItems = {
   ],
   tailor: [
     { href: '/tailor', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/tailor/record-order', label: 'Record Order', icon: Scissors },
   ],
 };
+
+const allNavItems = [
+    ...navItems.admin,
+    ...navItems['sales-manager'],
+    ...navItems.tailor,
+    { href: '/profile', label: 'Profile', icon: User }
+];
+
 
 export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps) {
   const isMobile = useIsMobile();
@@ -47,6 +54,16 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
 
   const currentNavItems = navItems[role] || [];
   
+  const getPageLabel = () => {
+    const item = allNavItems.find(item => pathname === item.href);
+    if (item) return item.label;
+
+    if (pathname.startsWith('/admin/clothing')) return 'Clothing';
+    if (pathname.startsWith('/sales-manager/record-sale')) return 'Record Sale';
+
+    return 'Dashboard';
+  }
+
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <div className="flex min-h-screen">
@@ -85,7 +102,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
                 </SidebarTrigger>
               )}
               <h1 className="text-xl font-semibold font-headline">
-                {currentNavItems.find(item => pathname.startsWith(item.href))?.label || 'Dashboard'}
+                {getPageLabel()}
               </h1>
             </div>
             <UserNav />
