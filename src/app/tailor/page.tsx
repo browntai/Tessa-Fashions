@@ -38,23 +38,26 @@ export default function TailorDashboard() {
   };
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div className="md:col-span-2">
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold tracking-tight font-headline">Tailor's Dashboard</h2>
             <p className="text-muted-foreground">Record new tailored orders and view your work history.</p>
         </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Record New Tailored Order</CardTitle>
-          <CardDescription>Enter the details for a new bespoke dress order.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OrderForm onSubmit={handleAddOrder} />
-        </CardContent>
-      </Card>
-      <div className="md:col-span-2">
-        <OrdersTable data={orders} isLoading={isLoading} />
-      </div>
+       <div className="lg:col-span-2 grid gap-6 md:grid-cols-2">
+         <Card>
+            <CardHeader>
+              <CardTitle className="font-headline">Record New Tailored Order</CardTitle>
+              <CardDescription>Enter the details for a new bespoke dress order.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <OrderForm onSubmit={handleAddOrder} />
+            </CardContent>
+          </Card>
+          <div className="md:row-start-1 md:col-start-2">
+            <OrdersTable data={orders} isLoading={isLoading} />
+          </div>
+       </div>
+
     </div>
   );
 }

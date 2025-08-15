@@ -78,8 +78,8 @@ export function ClothingTable({ data, onEdit, onDelete, isLoading }: ClothingTab
           <TableHeader>
             <TableRow>
               <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
-              <TableHead>Name & Description</TableHead>
-              <TableHead>Category</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead className="hidden md:table-cell">Category</TableHead>
               <TableHead className="hidden md:table-cell">Price Range</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
@@ -107,9 +107,9 @@ export function ClothingTable({ data, onEdit, onDelete, isLoading }: ClothingTab
                 </TableCell>
                 <TableCell className="font-medium">
                   <div className="font-bold">{item.name}</div>
-                  <div className="text-xs text-muted-foreground line-clamp-2">{item.description}</div>
+                  <div className="text-xs text-muted-foreground line-clamp-2 md:hidden">{item.description}</div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden md:table-cell">
                   <Badge variant="outline">{item.category === 'ready-made' ? 'Ready-Made' : 'Tailored'}</Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">

@@ -108,7 +108,7 @@ export default function UsersPage() {
                     <TableHeader>
                         <TableRow>
                         <TableHead>User</TableHead>
-                        <TableHead>Role</TableHead>
+                        <TableHead className="hidden sm:table-cell">Role</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="hidden md:table-cell">Joined On</TableHead>
                         <TableHead><span className="sr-only">Actions</span></TableHead>
@@ -124,7 +124,7 @@ export default function UsersPage() {
                                             <Skeleton className="h-4 w-40" />
                                         </div>
                                     </TableCell>
-                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                                    <TableCell className="hidden sm:table-cell"><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                                     <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
                                     <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-48" /></TableCell>
                                     <TableCell><Skeleton className="h-8 w-8" /></TableCell>
@@ -144,10 +144,13 @@ export default function UsersPage() {
                                         <AvatarImage src={user.photoUrl || undefined} alt={user.displayName} />
                                         <AvatarFallback>{user.displayName.charAt(0).toUpperCase()}</AvatarFallback>
                                     </Avatar>
-                                    <span className="font-medium">{user.displayName}</span>
+                                    <div>
+                                        <p className="font-medium">{user.displayName}</p>
+                                        <p className="text-sm text-muted-foreground sm:hidden">{capitalize(user.role)}</p>
+                                    </div>
                                 </div>
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="hidden sm:table-cell">
                                 <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                                     {capitalize(user.role)}
                                 </Badge>
