@@ -75,7 +75,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <div className="flex min-h-screen">
-        <Sidebar>
+        <Sidebar collapsible="icon">
           <SidebarHeader>
              <div className="flex items-center gap-2">
                 <TessaFashionsLogo className="w-8 h-8" />
