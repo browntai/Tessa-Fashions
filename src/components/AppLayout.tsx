@@ -66,7 +66,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
                     isActive={pathname === item.href}
                     tooltip={{ children: item.label, side: 'right' }}
                   >
-                    <Link href="#">
+                    <Link href={item.href}>
                       <item.icon />
                       <span>{item.label}</span>
                     </Link>
