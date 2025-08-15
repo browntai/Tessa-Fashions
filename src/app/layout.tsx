@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Frockly',
+  title: 'Tessa Fashions',
   description: 'Sophisticated clothing management for modern boutiques.',
 };
 

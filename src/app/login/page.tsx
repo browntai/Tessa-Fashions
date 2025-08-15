@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FrocklyLogo } from '@/components/FrocklyLogo';
+import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { Label } from '@/components/ui/label';
 
 export default function LoginPage() {
@@ -56,9 +56,9 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm shadow-2xl">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4">
-            <FrocklyLogo className="w-16 h-16 text-primary" />
+            <TessaFashionsLogo className="w-16 h-16 text-primary" />
           </div>
-          <CardTitle className="font-headline text-3xl">Welcome to Frockly</CardTitle>
+          <CardTitle className="font-headline text-3xl">Welcome to Tessa Fashions</CardTitle>
           <CardDescription>Select your role to sign in</CardDescription>
         </CardHeader>
         <CardContent>

@@ -2,7 +2,7 @@
 import type { SVGProps } from 'react';
 import { cn } from '@/lib/utils';
 
-export function FrocklyLogo(props: SVGProps<SVGSVGElement>) {
+export function TessaFashionsLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

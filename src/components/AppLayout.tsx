@@ -13,7 +13,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { FrocklyLogo } from '@/components/FrocklyLogo';
+import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { UserNav } from '@/components/UserNav';
 import { LayoutDashboard, ShoppingCart, Scissors, Shirt } from 'lucide-react';
 import Link from 'next/link';
@@ -53,8 +53,8 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
         <Sidebar>
           <SidebarHeader>
             <div className="flex items-center gap-2">
-              <FrocklyLogo className="w-8 h-8" />
-              <span className="font-headline text-xl font-bold">Frockly</span>
+              <TessaFashionsLogo className="w-8 h-8" />
+              <span className="font-headline text-xl font-bold">Tessa Fashions</span>
             </div>
           </SidebarHeader>
           <SidebarContent>
@@ -81,7 +81,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
             <div className="flex items-center gap-2">
               {isMobile && (
                 <SidebarTrigger>
-                  <FrocklyLogo className="w-6 h-6" />
+                  <TessaFashionsLogo className="w-6 h-6" />
                 </SidebarTrigger>
               )}
               <h1 className="text-xl font-semibold font-headline">
