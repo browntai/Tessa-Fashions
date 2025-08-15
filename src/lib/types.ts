@@ -1,0 +1,36 @@
+
+export type ColorQuantity = {
+  id: string;
+  color: string;
+  quantity: number;
+};
+
+export type ClothingItem = {
+  id: string;
+  name: string;
+  description: string;
+  category: 'ready-made' | 'tailored';
+  photoUrl: string;
+  minPrice: number;
+  maxPrice: number;
+  colors: ColorQuantity[];
+  tags: string[];
+};
+
+export type Sale = {
+  id: string;
+  clothingItemId: string;
+  photoUrl: string;
+  price: number;
+  date: Date;
+};
+
+export type TailoredOrder = {
+  id: string;
+  materialDetails: string;
+  designPhotoUrl: string;
+  price: number;
+  date: Date;
+};
+
+export type UserRole = 'admin' | 'sales-manager' | 'tailor';

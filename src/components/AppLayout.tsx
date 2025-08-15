@@ -1,0 +1,98 @@
+
+'use client';
+
+import { useIsMobile } from '@/hooks/use-mobile';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarInset,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+import { FrocklyLogo } from '@/components/FrocklyLogo';
+import { UserNav } from '@/components/UserNav';
+import { LayoutDashboard, ShoppingCart, Scissors, Shirt } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { UserRole } from '@/lib/types';
+
+interface AppLayoutProps {
+  children: React.ReactNode;
+  role: UserRole;
+  defaultOpen?: boolean;
+}
+
+const navItems = {
+  admin: [
+    { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin/clothing', label: 'Clothing', icon: Shirt },
+  ],
+  'sales-manager': [
+    { href: '/sales-manager', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/sales-manager/record-sale', label: 'Record Sale', icon: ShoppingCart },
+  ],
+  tailor: [
+    { href: '/tailor', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/tailor/record-order', label: 'Record Order', icon: Scissors },
+  ],
+};
+
+export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps) {
+  const isMobile = useIsMobile();
+  const pathname = usePathname();
+
+  const currentNavItems = navItems[role] || [];
+  
+  return (
+    <SidebarProvider defaultOpen={defaultOpen}>
+      <div className="flex min-h-screen">
+        <Sidebar>
+          <SidebarHeader>
+            <div className="flex items-center gap-2">
+              <FrocklyLogo className="w-8 h-8" />
+              <span className="font-headline text-xl font-bold">Frockly</span>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              {currentNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                    tooltip={{ children: item.label, side: 'right' }}
+                  >
+                    <Link href="#">
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+        <SidebarInset className="flex flex-col">
+          <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
+            <div className="flex items-center gap-2">
+              {isMobile && (
+                <SidebarTrigger>
+                  <FrocklyLogo className="w-6 h-6" />
+                </SidebarTrigger>
+              )}
+              <h1 className="text-xl font-semibold font-headline">
+                {currentNavItems.find(item => pathname.startsWith(item.href))?.label || 'Dashboard'}
+              </h1>
+            </div>
+            <UserNav />
+          </header>
+          <main className="flex-1 overflow-auto p-4 sm:p-6">{children}</main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}
