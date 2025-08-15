@@ -33,11 +33,15 @@ import {
 } from "@/components/ui/alert-dialog"
 import type { ClothingItem, Sale } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { Camera, FileImage } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const formSchema = z.object({
   clothingItemId: z.string().min(1, 'Please select a dress.'),
-  photoUrl: z.string().url('Please enter a valid photo URL.'),
+  photoUrl: z.string().min(1, 'A photo is required.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
 });
 
@@ -53,14 +57,74 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [formData, setFormData] = useState<SaleFormValues | null>(null);
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+
   const form = useForm<SaleFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       clothingItemId: '',
-      photoUrl: 'https://placehold.co/600x800.png',
+      photoUrl: '',
       price: 0,
     },
   });
+
+  const photoUrl = form.watch('photoUrl');
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        form.setValue('photoUrl', e.target?.result as string, { shouldValidate: true });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleTakePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+        const canvas = canvasRef.current;
+        const video = videoRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d')?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+        const dataUrl = canvas.toDataURL('image/png');
+        form.setValue('photoUrl', dataUrl, { shouldValidate: true });
+        setIsCameraOpen(false);
+    }
+  };
+  
+   useEffect(() => {
+    if (isCameraOpen) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to use this app.',
+          });
+        }
+      };
+      getCameraPermission();
+    } else {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+        }
+    }
+  }, [isCameraOpen, toast]);
 
   const handleFormSubmit = (data: SaleFormValues) => {
     setFormData(data);
@@ -107,19 +171,55 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="photoUrl"
-            render={({ field }) => (
+          <FormField control={form.control} name="photoUrl" render={() => (
               <FormItem>
-                <FormLabel>Photo URL of Sold Dress</FormLabel>
+                <FormLabel>Photo of Sold Dress</FormLabel>
                 <FormControl>
-                  <Input placeholder="https://..." {...field} />
+                    <div className="w-full max-w-xs aspect-square rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                    {photoUrl ? (
+                        <Image src={photoUrl} alt="Dress sold" width={400} height={400} className="object-cover w-full h-full" />
+                    ) : (
+                        <span className="text-muted-foreground text-sm">Photo Preview</span>
+                    )}
+                    </div>
                 </FormControl>
+                <div className="grid grid-cols-2 gap-2 mt-2 max-w-xs">
+                    <Button type="button" variant="outline" asChild>
+                        <label htmlFor="sale-file-upload" className="cursor-pointer">
+                            <FileImage className="mr-2" /> Upload Photo
+                            <Input id="sale-file-upload" type="file" accept="image/*" className="sr-only" onChange={handleFileChange} />
+                        </label>
+                    </Button>
+                    <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+                    <DialogTrigger asChild>
+                        <Button type="button" variant="outline">
+                            <Camera className="mr-2" /> Take Photo
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-lg">
+                        <DialogHeader>
+                            <DialogTitle>Take a Photo</DialogTitle>
+                        </DialogHeader>
+                        {hasCameraPermission === false && (
+                                <Alert variant="destructive">
+                                <AlertTitle>Camera Access Required</AlertTitle>
+                                <AlertDescription>
+                                    Please allow camera access to use this feature.
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted />
+                        <canvas ref={canvasRef} className="hidden" />
+                        <Button onClick={handleTakePhoto} disabled={hasCameraPermission !== true}>
+                            Capture
+                        </Button>
+                    </DialogContent>
+                </Dialog>
+                </div>
                 <FormMessage />
               </FormItem>
-            )}
-          />
+          )} />
+
           <FormField
             control={form.control}
             name="price"
