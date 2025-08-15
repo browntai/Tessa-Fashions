@@ -16,6 +16,7 @@ import { getDressInfo } from '@/app/actions';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Label } from '@/components/ui/label';
 
 const colorSchema = z.object({
     id: z.string(),
