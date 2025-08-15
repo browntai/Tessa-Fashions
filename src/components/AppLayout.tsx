@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { UserNav } from '@/components/UserNav';
-import { LayoutDashboard, ShoppingCart, Scissors, Shirt, User } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Scissors, Shirt, User, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { UserRole } from '@/lib/types';
@@ -30,6 +30,7 @@ const navItems = {
   admin: [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/clothing', label: 'Clothing', icon: Shirt },
+    { href: '/admin/users', label: 'Users', icon: Users },
   ],
   'sales-manager': [
     { href: '/sales-manager', label: 'Dashboard', icon: LayoutDashboard },
@@ -55,7 +56,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
   const currentNavItems = navItems[role] || [];
   
   const getPageLabel = () => {
-    const item = allNavItems.find(item => pathname === item.href);
+    const item = allNavItems.find(item => pathname.startsWith(item.href) && item.href !== '/');
     if (item) return item.label;
 
     if (pathname.startsWith('/admin/clothing')) return 'Clothing';
@@ -80,7 +81,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href)}
                     tooltip={{ children: item.label, side: 'right' }}
                   >
                     <Link href={item.href}>

@@ -34,3 +34,11 @@ export type TailoredOrder = {
 };
 
 export type UserRole = 'admin' | 'sales-manager' | 'tailor';
+
+export type UserProfile = {
+    id: string;
+    role: UserRole;
+    displayName: string;
+    photoUrl: string | null;
+    createdAt: Date;
+}

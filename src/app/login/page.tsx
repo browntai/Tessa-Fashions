@@ -21,6 +21,10 @@ import {
 } from '@/components/ui/select';
 import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { Label } from '@/components/ui/label';
+import { UserRole } from '@/lib/types';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { v4 as uuidv4 } from 'uuid';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,18 +32,44 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedRole = localStorage.getItem('userRole');
-    if (savedRole) {
-      router.push(`/${savedRole}`);
+    const userId = localStorage.getItem('userId');
+    if (userId) {
+      const savedRole = localStorage.getItem('userRole');
+      if (savedRole) {
+        router.push(`/${savedRole}`);
+      } else {
+        // Data inconsistency, clear and stay on login
+        localStorage.removeItem('userId');
+        setIsLoading(false);
+      }
     } else {
       setIsLoading(false);
     }
   }, [router]);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (role) {
-      localStorage.setItem('userRole', role);
-      router.push(`/${role}`);
+      setIsLoading(true);
+      const userId = uuidv4();
+      const userRef = doc(db, 'users', userId);
+      
+      const userRole = role as UserRole;
+      const displayName = userRole.charAt(0).toUpperCase() + userRole.slice(1).replace('-', ' ');
+
+      await setDoc(userRef, {
+        id: userId,
+        role: userRole,
+        displayName: displayName,
+        photoUrl: '',
+        createdAt: new Date(),
+      });
+      
+      localStorage.setItem('userId', userId);
+      localStorage.setItem('userRole', userRole);
+      localStorage.setItem('displayName', displayName);
+      localStorage.setItem('photoUrl', '');
+
+      router.push(`/${userRole}`);
     }
   };
 
@@ -79,8 +109,8 @@ export default function LoginPage() {
           </div>
         </CardContent>
         <CardFooter>
-          <Button className="w-full" onClick={handleLogin} disabled={!role}>
-            Sign In
+          <Button className="w-full" onClick={handleLogin} disabled={!role || isLoading}>
+            {isLoading ? 'Signing In...' : 'Sign In'}
           </Button>
         </CardFooter>
       </Card>

@@ -42,11 +42,19 @@ export function UserNav() {
     }
 
     const handleStorageChange = () => {
-        setKey(prev => prev + 1); // just to force re-render
         const newName = localStorage.getItem('displayName');
         const newPhoto = localStorage.getItem('photoUrl');
-        setDisplayName(newName);
-        setPhotoUrl(newPhoto);
+        const newRole = localStorage.getItem('userRole');
+
+        if (!newRole) { // Logged out
+            setRole(null);
+            setDisplayName(null);
+            setPhotoUrl(null);
+        } else {
+            setDisplayName(newName);
+            setPhotoUrl(newPhoto);
+        }
+        setKey(prev => prev + 1); // just to force re-render
     };
 
     window.addEventListener('storage', handleStorageChange);
@@ -55,12 +63,14 @@ export function UserNav() {
         window.removeEventListener('storage', handleStorageChange);
     };
 
-  }, [key]);
+  }, []);
 
   const handleLogout = () => {
+    localStorage.removeItem('userId');
     localStorage.removeItem('userRole');
     localStorage.removeItem('displayName');
     localStorage.removeItem('photoUrl');
+    window.dispatchEvent(new Event('storage'));
     router.push('/login');
   };
 
@@ -68,7 +78,7 @@ export function UserNav() {
     return null;
   }
 
-  const userInitial = (displayName || role).charAt(0).toUpperCase();
+  const userInitial = (displayName || role || 'U').charAt(0).toUpperCase();
 
   return (
     <DropdownMenu>
