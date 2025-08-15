@@ -80,7 +80,7 @@ export function ClothingTable({ data, onEdit, onDelete }: ClothingTableProps) {
                   <Badge variant="outline">{item.category === 'ready-made' ? 'Ready-Made' : 'Tailored'}</Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                    ${item.minPrice} - ${item.maxPrice}
+                    Ksh{item.minPrice} - Ksh{item.maxPrice}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>

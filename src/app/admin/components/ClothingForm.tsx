@@ -168,10 +168,10 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
 
                 <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="minPrice" render={({ field }) => (
-                        <FormItem><FormLabel>Min Price ($)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Min Price (Ksh)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField control={form.control} name="maxPrice" render={({ field }) => (
-                        <FormItem><FormLabel>Max Price ($)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Max Price (Ksh)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
                 

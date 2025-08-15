@@ -49,7 +49,7 @@ export function OrdersTable({ data }: OrdersTableProps) {
                     <TableCell className="font-medium line-clamp-2">
                         {order.materialDetails}
                     </TableCell>
-                    <TableCell>${order.price.toFixed(2)}</TableCell>
+                    <TableCell>Ksh{order.price.toFixed(2)}</TableCell>
                     <TableCell className="hidden md:table-cell">
                         {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(order.date)}
                     </TableCell>

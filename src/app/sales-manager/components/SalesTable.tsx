@@ -54,7 +54,7 @@ export function SalesTable({ data, clothingItems }: SalesTableProps) {
                     <TableCell className="font-medium">
                         {getClothingItemName(sale.clothingItemId)}
                     </TableCell>
-                    <TableCell>${sale.price.toFixed(2)}</TableCell>
+                    <TableCell>Ksh{sale.price.toFixed(2)}</TableCell>
                     <TableCell className="hidden md:table-cell">
                         {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(sale.date)}
                     </TableCell>

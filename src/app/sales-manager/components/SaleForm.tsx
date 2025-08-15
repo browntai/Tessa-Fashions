@@ -143,7 +143,7 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
           <AlertDialogHeader>
             <AlertDialogTitle className="font-headline">Confirm Payment</AlertDialogTitle>
             <AlertDialogDescription>
-              Please confirm that payment of ${formData?.price.toFixed(2)} has been received from the buyer.
+              Please confirm that payment of Ksh{formData?.price.toFixed(2)} has been received from the buyer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
