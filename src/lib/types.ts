@@ -41,4 +41,5 @@ export type UserProfile = {
     displayName: string;
     photoUrl: string | null;
     createdAt: Date;
+    status: 'pending' | 'active' | 'inactive';
 }
