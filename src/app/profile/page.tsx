@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
@@ -67,6 +66,7 @@ export default function ProfilePage() {
     localStorage.setItem('photoUrl', user.photoUrl || '');
 
     toast({
+        variant: 'success',
         title: 'Profile Updated',
         description: 'Your profile details have been saved.',
     });
@@ -77,7 +77,7 @@ export default function ProfilePage() {
     await auth.signOut();
     localStorage.clear();
     if (showToast) {
-        toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
+        toast({ variant: 'success', title: 'Logged Out', description: 'You have been successfully logged out.' });
     }
     window.dispatchEvent(new Event('storage'));
     router.push('/login');

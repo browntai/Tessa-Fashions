@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -65,6 +64,7 @@ export default function UsersPage() {
     const userRef = doc(db, 'users', userId);
     await updateDoc(userRef, { status });
     toast({
+        variant: 'success',
         title: "User Updated",
         description: `User status has been changed to ${status}.`
     });

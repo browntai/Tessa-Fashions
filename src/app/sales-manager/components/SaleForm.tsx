@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -135,6 +134,7 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
     if (formData) {
       onSubmit(formData);
       toast({
+        variant: 'success',
         title: 'Sale Recorded!',
         description: 'The new sale has been successfully added to the history.',
       });

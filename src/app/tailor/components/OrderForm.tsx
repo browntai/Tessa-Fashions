@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -109,6 +108,7 @@ export function OrderForm({ onSubmit }: OrderFormProps) {
   const handleFormSubmit = (data: OrderFormValues) => {
     onSubmit(data);
     toast({
+        variant: 'success',
         title: 'Order Recorded!',
         description: 'The new tailored order has been successfully saved.',
     });
