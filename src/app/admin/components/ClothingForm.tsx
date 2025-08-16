@@ -10,13 +10,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import type { ClothingItem } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-import { Camera, FileImage, PlusCircle, Trash2 } from 'lucide-react';
+import { Camera, FileImage, PlusCircle, Trash2, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { uploadImage } from '@/lib/services';
 
 const colorSchema = z.object({
     id: z.string(),
@@ -52,6 +53,7 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<ClothingFormValues>({
     resolver: zodResolver(formSchema),
@@ -134,9 +136,25 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
     }
   }, [isCameraOpen, toast]);
 
-  const processSubmit = (data: ClothingFormValues) => {
-    const finalData = initialData ? { ...data, id: initialData.id } : data;
-    onSubmit(finalData);
+  const processSubmit = async (data: ClothingFormValues) => {
+    setIsSubmitting(true);
+    try {
+        const uploadedPhotoUrl = await uploadImage(data.photoUrl, 'clothing-items');
+        const finalData = { 
+            ...data, 
+            photoUrl: uploadedPhotoUrl,
+            id: initialData?.id || undefined
+        };
+        onSubmit(finalData as ClothingItem);
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Upload Failed',
+            description: 'There was a problem uploading the image. Please try again.'
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
   
   return (
@@ -268,8 +286,10 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
           </div>
         </ScrollArea>
         <div className="flex justify-end gap-2 p-4 border-t">
-          <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit">{initialData ? 'Update Dress' : 'Add Dress'}</Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="animate-spin" /> : (initialData ? 'Update Dress' : 'Add Dress')}
+          </Button>
         </div>
       </form>
     </Form>

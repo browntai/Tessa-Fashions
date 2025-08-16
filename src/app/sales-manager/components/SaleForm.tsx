@@ -34,9 +34,10 @@ import type { ClothingItem, Sale } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Camera, FileImage } from 'lucide-react';
+import { Camera, FileImage, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { uploadImage } from '@/lib/services';
 
 const formSchema = z.object({
   clothingItemId: z.string().min(1, 'Please select a dress.'),
@@ -49,12 +50,14 @@ type SaleFormValues = z.infer<typeof formSchema>;
 interface SaleFormProps {
   clothingItems: ClothingItem[];
   onSubmit: (data: Omit<Sale, 'id' | 'date'>) => void;
+  onSubmitted: () => void;
 }
 
-export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
+export function SaleForm({ clothingItems, onSubmit, onSubmitted }: SaleFormProps) {
   const { toast } = useToast();
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [formData, setFormData] = useState<SaleFormValues | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -130,16 +133,30 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
     setIsAlertOpen(true);
   };
   
-  const handleConfirmPayment = () => {
+  const handleConfirmPayment = async () => {
     if (formData) {
-      onSubmit(formData);
-      toast({
-        variant: 'success',
-        title: 'Sale Recorded!',
-        description: 'The new sale has been successfully added to the history.',
-      });
-      form.reset();
-      setFormData(null);
+      setIsSubmitting(true);
+      try {
+        const uploadedPhotoUrl = await uploadImage(formData.photoUrl, 'sales');
+        const finalData = { ...formData, photoUrl: uploadedPhotoUrl };
+        onSubmit(finalData);
+        toast({
+          variant: 'success',
+          title: 'Sale Recorded!',
+          description: 'The new sale has been successfully added to the history.',
+        });
+        form.reset();
+        setFormData(null);
+        onSubmitted();
+      } catch (error) {
+         toast({
+            variant: 'destructive',
+            title: 'Upload Failed',
+            description: 'There was a problem saving the sale. Please try again.'
+        });
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -233,8 +250,8 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-            Process Payment & Record Sale
+          <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isSubmitting}>
+             {isSubmitting ? <Loader2 className="animate-spin" /> : 'Process Payment & Record Sale'}
           </Button>
         </form>
       </Form>

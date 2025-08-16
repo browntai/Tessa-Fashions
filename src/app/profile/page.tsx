@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LogOut, Camera, FileImage } from 'lucide-react';
+import { LogOut, Camera, FileImage, Loader2 } from 'lucide-react';
 import type { UserProfile } from '@/lib/types';
 import { AppLayout } from '@/components/AppLayout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,6 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { uploadImage } from '@/lib/services';
 
 function capitalize(str: string) {
     if (!str) return '';
@@ -28,6 +29,7 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -55,22 +57,36 @@ export default function ProfilePage() {
   
   const handleSave = async () => {
     if (!user || !user.id) return;
+    setIsSaving(true);
     
-    const userRef = doc(db, 'users', user.id);
-    await updateDoc(userRef, {
-        displayName: user.displayName,
-        photoUrl: user.photoUrl
-    });
-    
-    localStorage.setItem('displayName', user.displayName);
-    localStorage.setItem('photoUrl', user.photoUrl || '');
+    try {
+        const uploadedPhotoUrl = user.photoUrl ? await uploadImage(user.photoUrl, 'profile-photos') : null;
 
-    toast({
-        variant: 'success',
-        title: 'Profile Updated',
-        description: 'Your profile details have been saved.',
-    });
-    window.dispatchEvent(new Event('storage'));
+        const userRef = doc(db, 'users', user.id);
+        await updateDoc(userRef, {
+            displayName: user.displayName,
+            photoUrl: uploadedPhotoUrl
+        });
+        
+        localStorage.setItem('displayName', user.displayName);
+        localStorage.setItem('photoUrl', uploadedPhotoUrl || '');
+
+        toast({
+            variant: 'success',
+            title: 'Profile Updated',
+            description: 'Your profile details have been saved.',
+        });
+        window.dispatchEvent(new Event('storage'));
+
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Update Failed',
+            description: 'Could not save your profile. Please try again.'
+        });
+    } finally {
+        setIsSaving(false);
+    }
   };
 
   const handleLogout = async (showToast = true) => {
@@ -238,11 +254,13 @@ export default function ProfilePage() {
             </div>
           </CardContent>
           <CardFooter className="flex justify-between border-t pt-6">
-            <Button variant="outline" onClick={() => handleLogout()}>
+            <Button variant="outline" onClick={() => handleLogout()} disabled={isSaving}>
                 <LogOut className="mr-2" />
                 Log Out
             </Button>
-            <Button onClick={handleSave}>Save Changes</Button>
+            <Button onClick={handleSave} disabled={isSaving}>
+                {isSaving ? <Loader2 className="animate-spin" /> : 'Save Changes'}
+            </Button>
           </CardFooter>
         </Card>
       </div>

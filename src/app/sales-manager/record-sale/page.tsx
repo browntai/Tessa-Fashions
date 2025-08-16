@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -29,8 +28,11 @@ export default function RecordSalePage() {
         ...sale,
         date: serverTimestamp(),
     });
-    router.push('/sales-manager');
   };
+
+  const handleSaleSubmitted = () => {
+    router.push('/sales-manager');
+  }
 
   return (
     <div>
@@ -40,7 +42,11 @@ export default function RecordSalePage() {
             <CardDescription>Select a dress and enter the sale details.</CardDescription>
             </CardHeader>
             <CardContent>
-            <SaleForm clothingItems={clothingItems} onSubmit={handleAddSale} />
+            <SaleForm 
+              clothingItems={clothingItems} 
+              onSubmit={handleAddSale} 
+              onSubmitted={handleSaleSubmitted}
+            />
             </CardContent>
         </Card>
     </div>

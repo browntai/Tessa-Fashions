@@ -17,10 +17,11 @@ import { Textarea } from '@/components/ui/textarea';
 import type { TailoredOrder } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, FileImage } from 'lucide-react';
+import { Camera, FileImage, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { uploadImage } from '@/lib/services';
 
 const formSchema = z.object({
   materialDetails: z.string().min(10, 'Please provide detailed material information.'),
@@ -40,6 +41,7 @@ export function OrderForm({ onSubmit }: OrderFormProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [isCameraOpen, setIsCameraOpen] = useState(false);
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const form = useForm<OrderFormValues>({
         resolver: zodResolver(formSchema),
@@ -105,14 +107,27 @@ export function OrderForm({ onSubmit }: OrderFormProps) {
         }
     }, [isCameraOpen, toast]);
 
-  const handleFormSubmit = (data: OrderFormValues) => {
-    onSubmit(data);
-    toast({
-        variant: 'success',
-        title: 'Order Recorded!',
-        description: 'The new tailored order has been successfully saved.',
-    });
-    form.reset();
+  const handleFormSubmit = async (data: OrderFormValues) => {
+    setIsSubmitting(true);
+    try {
+        const uploadedPhotoUrl = await uploadImage(data.designPhotoUrl, 'tailored-orders');
+        const finalData = { ...data, designPhotoUrl: uploadedPhotoUrl };
+        onSubmit(finalData);
+        toast({
+            variant: 'success',
+            title: 'Order Recorded!',
+            description: 'The new tailored order has been successfully saved.',
+        });
+        form.reset();
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Upload Failed',
+            description: 'There was a problem saving the order. Please try again.'
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   return (
@@ -197,8 +212,8 @@ export function OrderForm({ onSubmit }: OrderFormProps) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">
-          Record Order
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="animate-spin" /> : 'Record Order'}
         </Button>
       </form>
     </Form>
