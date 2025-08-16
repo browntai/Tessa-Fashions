@@ -4,8 +4,11 @@
 import { useState, useEffect } from 'react';
 import type { Sale, ClothingItem } from '@/lib/types';
 import { SalesTable } from './components/SalesTable';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
 
 export default function SalesManagerDashboard() {
   const [sales, setSales] = useState<Sale[]>([]);
@@ -13,7 +16,8 @@ export default function SalesManagerDashboard() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const unsubSales = onSnapshot(collection(db, "sales"), (snapshot) => {
+    const q = query(collection(db, "sales"), orderBy('date', 'desc'));
+    const unsubSales = onSnapshot(q, (snapshot) => {
         const salesData = snapshot.docs.map(doc => {
             const data = doc.data();
             return {
@@ -21,7 +25,7 @@ export default function SalesManagerDashboard() {
                 ...data,
                 date: data.date ? data.date.toDate() : new Date() 
             } as Sale;
-        }).sort((a,b) => b.date.getTime() - a.date.getTime());
+        });
         setSales(salesData);
         if (isLoading) setIsLoading(false);
     });
@@ -39,9 +43,17 @@ export default function SalesManagerDashboard() {
 
   return (
     <div className="space-y-6">
-        <div>
-            <h2 className="text-2xl font-bold tracking-tight font-headline">Sales Dashboard</h2>
-            <p className="text-muted-foreground">View sales history.</p>
+        <div className="flex items-center justify-between">
+            <div>
+                <h2 className="text-2xl font-bold tracking-tight font-headline">Sales Dashboard</h2>
+                <p className="text-muted-foreground">Record new sales and view sales history.</p>
+            </div>
+            <Button asChild>
+                <Link href="/sales-manager/record-sale">
+                    <PlusCircle className="mr-2" />
+                    Record New Sale
+                </Link>
+            </Button>
         </div>
       <SalesTable data={sales} clothingItems={clothingItems} isLoading={isLoading}/>
     </div>

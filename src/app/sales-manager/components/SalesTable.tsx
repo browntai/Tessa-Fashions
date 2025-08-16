@@ -13,6 +13,7 @@ import {
 import type { Sale, ClothingItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 
 interface SalesTableProps {
   data: Sale[];
@@ -21,8 +22,8 @@ interface SalesTableProps {
 }
 
 export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) {
-  const getClothingItemName = (id: string) => {
-    return clothingItems.find((item) => item.id === id)?.name || 'Unknown Dress';
+  const getClothingItemInfo = (id: string) => {
+    return clothingItems.find((item) => item.id === id);
   };
   
   if (isLoading) {
@@ -33,9 +34,9 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                    {[...Array(3)].map((_, i) => (
+                    {[...Array(5)].map((_, i) => (
                         <div key={i} className="flex items-center space-x-4">
-                            <Skeleton className="h-16 w-16 rounded-md" />
+                            <Skeleton className="h-12 w-12 rounded-md" />
                             <div className="space-y-2 flex-1">
                                 <Skeleton className="h-4 w-3/4" />
                                 <Skeleton className="h-4 w-1/2" />
@@ -51,14 +52,16 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
   return (
     <Card>
         <CardHeader>
-            <CardTitle className="font-headline">Sales History</CardTitle>
+            <CardTitle className="font-headline">Recent Sales</CardTitle>
         </CardHeader>
         <CardContent>
             <Table>
             <TableHeader>
                 <TableRow>
-                <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
+                <TableHead className="hidden w-[80px] sm:table-cell">Image</TableHead>
                 <TableHead>Dress Sold</TableHead>
+                <TableHead>Color</TableHead>
+                <TableHead>Quantity</TableHead>
                 <TableHead>Sale Price</TableHead>
                 <TableHead className="hidden md:table-cell">Date</TableHead>
                 </TableRow>
@@ -66,31 +69,39 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
             <TableBody>
                 {data.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={4} className="text-center h-24">
+                        <TableCell colSpan={6} className="text-center h-24">
                             No sales recorded yet.
                         </TableCell>
                     </TableRow>
-                ) : data.map((sale) => (
-                <TableRow key={sale.id}>
-                    <TableCell className="hidden sm:table-cell">
-                    <Image
-                        alt="Product image"
-                        className="aspect-square rounded-md object-cover"
-                        height="64"
-                        src={sale.photoUrl}
-                        width="64"
-                        data-ai-hint="dress model"
-                    />
-                    </TableCell>
-                    <TableCell className="font-medium">
-                        {getClothingItemName(sale.clothingItemId)}
-                    </TableCell>
-                    <TableCell>Ksh{sale.price.toFixed(2)}</TableCell>
-                    <TableCell className="hidden md:table-cell">
-                        {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(sale.date)}
-                    </TableCell>
-                </TableRow>
-                ))}
+                ) : data.map((sale) => {
+                    const item = getClothingItemInfo(sale.clothingItemId);
+                    const colorName = item?.colors.find(c => c.id === sale.colorId)?.color || 'N/A';
+                    return (
+                        <TableRow key={sale.id}>
+                            <TableCell className="hidden sm:table-cell">
+                            <Image
+                                alt="Product image"
+                                className="aspect-square rounded-md object-cover"
+                                height="64"
+                                src={item?.photoUrl || `https://placehold.co/64x64.png`}
+                                width="64"
+                                data-ai-hint="dress model"
+                            />
+                            </TableCell>
+                            <TableCell className="font-medium">
+                                {item?.name || 'Unknown Dress'}
+                            </TableCell>
+                            <TableCell>
+                                <Badge variant="outline">{colorName}</Badge>
+                            </TableCell>
+                             <TableCell>{sale.quantity}</TableCell>
+                            <TableCell>Ksh{sale.price.toFixed(2)}</TableCell>
+                            <TableCell className="hidden md:table-cell">
+                                {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(sale.date)}
+                            </TableCell>
+                        </TableRow>
+                    )
+                })}
             </TableBody>
             </Table>
       </CardContent>
