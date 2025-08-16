@@ -19,7 +19,7 @@ export default function SalesManagerDashboard() {
             return {
                 id: doc.id,
                 ...data,
-                date: data.date.toDate() 
+                date: data.date ? data.date.toDate() : new Date() 
             } as Sale;
         }).sort((a,b) => b.date.getTime() - a.date.getTime());
         setSales(salesData);

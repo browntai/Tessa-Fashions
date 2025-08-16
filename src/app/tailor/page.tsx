@@ -20,7 +20,7 @@ export default function TailorDashboard() {
             return {
                 id: doc.id,
                 ...data,
-                date: data.date.toDate()
+                date: data.date ? data.date.toDate() : new Date()
             } as TailoredOrder;
         }).sort((a,b) => b.date.getTime() - a.date.getTime());
         setOrders(ordersData);

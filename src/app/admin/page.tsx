@@ -19,7 +19,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const unsubSales = onSnapshot(collection(db, "sales"), (snapshot) => {
-        const salesData = snapshot.docs.map(doc => ({ ...doc.data(), date: doc.data().date.toDate() })) as Sale[];
+        const salesData = snapshot.docs.map(doc => ({ ...doc.data(), date: doc.data().date ? doc.data().date.toDate() : new Date() })) as Sale[];
         setSales(salesData);
         setSalesMade(snapshot.size);
     });
