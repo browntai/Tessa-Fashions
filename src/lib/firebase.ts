@@ -5,12 +5,13 @@ import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCBZlyqt4gKFzE9l9cczYtYIT7fU0TsQM4",
+  authDomain: "wirio-efc97.firebaseapp.com",
+  projectId: "wirio-efc97",
+  storageBucket: "wirio-efc97.appspot.com",
+  messagingSenderId: "679090595723",
+  appId: "1:679090595723:web:90bc959ce0787687a3318e",
+  measurementId: "G-337NFSZ7N6"
 };
 
 
