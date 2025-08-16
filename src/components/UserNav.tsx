@@ -17,6 +17,9 @@ import { User, LogOut } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
+
 
 function capitalize(str: string) {
     if (!str) return '';
@@ -25,6 +28,7 @@ function capitalize(str: string) {
 
 export function UserNav() {
   const router = useRouter();
+  const { toast } = useToast();
   const [role, setRole] = useState<UserRole | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -44,7 +48,7 @@ export function UserNav() {
     const handleStorageChange = () => {
         const newName = localStorage.getItem('displayName');
         const newPhoto = localStorage.getItem('photoUrl');
-        const newRole = localStorage.getItem('userRole');
+        const newRole = localStorage.getItem('userRole') as UserRole | null;
 
         if (!newRole) { // Logged out
             setRole(null);
@@ -53,6 +57,7 @@ export function UserNav() {
         } else {
             setDisplayName(newName);
             setPhotoUrl(newPhoto);
+            setRole(newRole);
         }
         setKey(prev => prev + 1); // just to force re-render
     };
@@ -65,12 +70,11 @@ export function UserNav() {
 
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('displayName');
-    localStorage.removeItem('photoUrl');
+  const handleLogout = async () => {
+    await auth.signOut();
+    localStorage.clear();
     window.dispatchEvent(new Event('storage'));
+    toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
     router.push('/login');
   };
 
@@ -81,7 +85,7 @@ export function UserNav() {
   const userInitial = (displayName || role || 'U').charAt(0).toUpperCase();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu key={key}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">

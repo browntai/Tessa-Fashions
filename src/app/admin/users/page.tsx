@@ -71,6 +71,8 @@ export default function UsersPage() {
   };
 
   const handleDeleteUser = async (userId: string, userName: string) => {
+    // Note: This only deletes the user from Firestore, not from Firebase Auth.
+    // For a full user deletion, you would need to use the Firebase Admin SDK in a backend environment.
     await deleteDoc(doc(db, 'users', userId));
     toast({
         variant: 'destructive',
@@ -121,7 +123,10 @@ export default function UsersPage() {
                                     <TableCell>
                                         <div className="flex items-center gap-4">
                                             <Skeleton className="h-10 w-10 rounded-full" />
-                                            <Skeleton className="h-4 w-40" />
+                                            <div className="space-y-2">
+                                                <Skeleton className="h-4 w-24" />
+                                                <Skeleton className="h-3 w-40" />
+                                            </div>
                                         </div>
                                     </TableCell>
                                     <TableCell className="hidden sm:table-cell"><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
@@ -146,7 +151,7 @@ export default function UsersPage() {
                                     </Avatar>
                                     <div>
                                         <p className="font-medium">{user.displayName}</p>
-                                        <p className="text-sm text-muted-foreground sm:hidden">{capitalize(user.role)}</p>
+                                        <p className="text-sm text-muted-foreground">{user.email}</p>
                                     </div>
                                 </div>
                             </TableCell>

@@ -16,7 +16,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, auth } from '@/lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 function capitalize(str: string) {
     if (!str) return '';
@@ -35,10 +36,9 @@ export default function ProfilePage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      const userId = localStorage.getItem('userId');
-      if (userId) {
-        const userRef = doc(db, 'users', userId);
+     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        const userRef = doc(db, 'users', firebaseUser.uid);
         const userSnap = await getDoc(userRef);
         if (userSnap.exists()) {
           setUser(userSnap.data() as UserProfile);
@@ -50,9 +50,8 @@ export default function ProfilePage() {
         router.push('/login');
       }
       setIsLoading(false);
-    };
-
-    fetchUser();
+    });
+     return () => unsubscribe();
   }, [router]);
   
   const handleSave = async () => {
@@ -74,14 +73,13 @@ export default function ProfilePage() {
     window.dispatchEvent(new Event('storage'));
   };
 
-  const handleLogout = (showToast = true) => {
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('displayName');
-    localStorage.removeItem('photoUrl');
+  const handleLogout = async (showToast = true) => {
+    await auth.signOut();
+    localStorage.clear();
     if (showToast) {
         toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
     }
+    window.dispatchEvent(new Event('storage'));
     router.push('/login');
   };
 

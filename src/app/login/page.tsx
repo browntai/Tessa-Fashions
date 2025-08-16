@@ -22,112 +22,105 @@ import {
 import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { Label } from '@/components/ui/label';
 import { UserRole, UserProfile } from '@/lib/types';
-import { doc, getDoc, setDoc, collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { v4 as uuidv4 } from 'uuid';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { db, auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
+import { Terminal, UserCheck } from 'lucide-react';
+import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged, User } from 'firebase/auth';
 
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [role, setRole] = useState<UserRole | ''>('');
-  const [displayName, setDisplayName] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
+  const [showRoleSelection, setShowRoleSelection] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
 
-  // Check for existing session on mount
   useEffect(() => {
-    const storedUserId = localStorage.getItem('userId');
-    if (storedUserId) {
-      const checkUser = async () => {
-        const userRef = doc(db, 'users', storedUserId);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        // User is signed in, see if they are in our DB
+        const userRef = doc(db, 'users', user.uid);
         const userSnap = await getDoc(userRef);
         if (userSnap.exists()) {
-          const user = userSnap.data() as UserProfile;
-          if (user.status === 'active') {
-            router.push(`/${user.role}`);
+          const userProfile = userSnap.data() as UserProfile;
+          if (userProfile.status === 'active') {
+             // Store user info and redirect
+             localStorage.setItem('userId', userProfile.id);
+             localStorage.setItem('userRole', userProfile.role);
+             localStorage.setItem('displayName', userProfile.displayName);
+             localStorage.setItem('photoUrl', userProfile.photoUrl || '');
+             window.dispatchEvent(new Event('storage'));
+             router.push(`/${userProfile.role}`);
           } else {
-            // User is no longer active, clear local storage
-            localStorage.clear();
+            // User is not active, show pending/inactive message
+            setPendingMessage(userProfile.status === 'pending'
+                ? "Your account is still pending approval. Please contact an administrator."
+                : "Your account has been deactivated. Please contact an administrator."
+            );
             setIsLoading(false);
           }
         } else {
-           localStorage.clear();
-           setIsLoading(false);
+            // New user, show role selection
+            setFirebaseUser(user);
+            setShowRoleSelection(true);
+            setIsLoading(false);
         }
-      }
-      checkUser();
-    } else {
+      } else {
+        // User is signed out
         setIsLoading(false);
-    }
+        setShowRoleSelection(false);
+        setFirebaseUser(null);
+        localStorage.clear();
+        window.dispatchEvent(new Event('storage'));
+      }
+    });
+
+    return () => unsubscribe();
   }, [router]);
 
-  const handleLogin = async () => {
-    if (!displayName) {
-        toast({ variant: 'destructive', title: "Display Name is required."});
-        return;
-    }
-
+  const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    
-    // Check if user with this display name already exists
-    const usersRef = collection(db, "users");
-    const q = query(usersRef, where("displayName", "==", displayName));
-    const querySnapshot = await getDocs(q);
-
-    if (!querySnapshot.empty) {
-        // User exists, attempt to log in
-        const existingUser = querySnapshot.docs[0].data() as UserProfile;
-        
-        switch (existingUser.status) {
-            case 'active':
-                localStorage.setItem('userId', existingUser.id);
-                localStorage.setItem('userRole', existingUser.role);
-                localStorage.setItem('displayName', existingUser.displayName);
-                localStorage.setItem('photoUrl', existingUser.photoUrl || '');
-                window.dispatchEvent(new Event('storage'));
-                router.push(`/${existingUser.role}`);
-                break;
-            case 'pending':
-                setPendingMessage("Your account is still pending approval. Please contact an administrator.");
-                setIsLoading(false);
-                break;
-            case 'inactive':
-                 setPendingMessage("Your account has been deactivated. Please contact an administrator.");
-                 setIsLoading(false);
-                break;
-        }
-
-    } else {
-        // New user, check if a role is selected
-        if (!role) {
-            toast({ variant: 'destructive', title: "Please select a role to request access." });
-            setIsLoading(false);
-            return;
-        }
-
-        // Create new user with pending status
-        const newUserId = uuidv4();
-        const userRef = doc(db, 'users', newUserId);
-      
-        await setDoc(userRef, {
-            id: newUserId,
-            role: role,
-            displayName: displayName,
-            photoUrl: '',
-            createdAt: new Date(),
-            status: 'pending',
-        });
-
-        setPendingMessage("Your access request has been sent. An administrator will review it shortly.");
+    const provider = new GoogleAuthProvider();
+    try {
+        await signInWithPopup(auth, provider);
+        // onAuthStateChanged will handle the rest
+    } catch (error) {
+        console.error("Error during Google sign-in:", error);
+        toast({ variant: 'destructive', title: 'Sign-in failed. Please try again.'});
         setIsLoading(false);
     }
-  };
+  }
+
+  const handleRoleSelection = async () => {
+    if (!firebaseUser) {
+        toast({ variant: 'destructive', title: "No user data found. Please sign in again."});
+        return;
+    }
+    if (!role) {
+        toast({ variant: 'destructive', title: "Please select a role to request access." });
+        return;
+    }
+    setIsLoading(true);
+
+    const userRef = doc(db, 'users', firebaseUser.uid);
+    await setDoc(userRef, {
+        id: firebaseUser.uid,
+        role: role,
+        displayName: firebaseUser.displayName || 'New User',
+        photoUrl: firebaseUser.photoURL || '',
+        createdAt: serverTimestamp(),
+        status: 'pending',
+        email: firebaseUser.email || ''
+    });
+    
+    setPendingMessage("Your access request has been sent. An administrator will review it shortly.");
+    setShowRoleSelection(false);
+    setIsLoading(false);
+  }
 
   if (isLoading) {
     return (
@@ -157,12 +150,57 @@ export default function LoginPage() {
                     </Alert>
                 </CardContent>
                 <CardFooter>
-                    <Button variant="outline" className="w-full" onClick={() => setPendingMessage(null)}>
+                    <Button variant="outline" className="w-full" onClick={async () => {
+                       await auth.signOut();
+                       setPendingMessage(null);
+                    }}>
                         Back to Login
                     </Button>
                 </CardFooter>
             </Card>
         </main>
+    )
+  }
+
+  if (showRoleSelection) {
+    return (
+        <main className="flex items-center justify-center min-h-screen p-4 bg-background">
+            <Card className="w-full max-w-sm shadow-2xl">
+                <CardHeader className="text-center">
+                    <div className="mx-auto mb-4">
+                         <UserCheck className="w-16 h-16 text-primary" />
+                    </div>
+                    <CardTitle className="font-headline text-3xl">One Last Step</CardTitle>
+                    <CardDescription>Welcome, {firebaseUser?.displayName}! Please select a role to request access.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex flex-col space-y-1.5">
+                        <Label htmlFor="role">Select Your Role</Label>
+                        <Select onValueChange={(value) => setRole(value as UserRole)} value={role}>
+                            <SelectTrigger id="role">
+                            <SelectValue placeholder="Select a role..." />
+                            </SelectTrigger>
+                            <SelectContent position="popper">
+                            <SelectItem value="admin">Admin</SelectItem>
+                            <SelectItem value="sales-manager">Sales Manager</SelectItem>
+                            <SelectItem value="tailor">Tailor</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </CardContent>
+                <CardFooter className="flex flex-col gap-2">
+                    <Button className="w-full" onClick={handleRoleSelection} disabled={!role || isLoading}>
+                        {isLoading ? 'Please wait...' : 'Request Access'}
+                    </Button>
+                     <Button variant="outline" className="w-full" onClick={async () => {
+                       await auth.signOut();
+                       setShowRoleSelection(false);
+                    }}>
+                        Cancel
+                    </Button>
+                </CardFooter>
+            </Card>
+      </main>
     )
   }
 
@@ -174,37 +212,14 @@ export default function LoginPage() {
             <TessaFashionsLogo className="w-16 h-16 text-primary" />
           </div>
           <CardTitle className="font-headline text-3xl">Welcome to Tessa Fashions</CardTitle>
-          <CardDescription>Enter your name to sign in or request access.</CardDescription>
+          <CardDescription>Sign in to continue to your dashboard.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-            <div className="flex flex-col space-y-1.5">
-              <Label htmlFor="displayName">Your Name</Label>
-              <Input 
-                id="displayName" 
-                placeholder="e.g., Jane Doe" 
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col space-y-1.5">
-              <Label htmlFor="role">Role (for new users)</Label>
-              <Select onValueChange={(value) => setRole(value as UserRole)} value={role}>
-                <SelectTrigger id="role">
-                  <SelectValue placeholder="Select a role..." />
-                </SelectTrigger>
-                <SelectContent position="popper">
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="sales-manager">Sales Manager</SelectItem>
-                  <SelectItem value="tailor">Tailor</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <CardContent>
+            <Button className="w-full" onClick={handleGoogleSignIn} disabled={isLoading}>
+                 <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 173.4 58.2L337.5 152C300.9 123.1 262.1 112 248 112c-73.8 0-134.3 60.3-134.3 134.3s60.5 134.3 134.3 134.3c83.5 0 119.2-61.5 122.6-92.4H248v-65.4h239.5c1.4 9.3 2.5 19.1 2.5 29.8z"></path></svg>
+                {isLoading ? 'Signing in...' : 'Sign in with Google'}
+            </Button>
         </CardContent>
-        <CardFooter>
-          <Button className="w-full" onClick={handleLogin} disabled={!displayName || isLoading}>
-            {isLoading ? 'Please wait...' : 'Sign In / Request Access'}
-          </Button>
-        </CardFooter>
       </Card>
     </main>
   );

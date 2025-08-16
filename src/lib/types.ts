@@ -1,4 +1,5 @@
 
+
 export type ColorQuantity = {
   id: string;
   color: string;
@@ -36,10 +37,11 @@ export type TailoredOrder = {
 export type UserRole = 'admin' | 'sales-manager' | 'tailor';
 
 export type UserProfile = {
-    id: string;
+    id: string; // This will be the Firebase Auth UID
     role: UserRole;
     displayName: string;
     photoUrl: string | null;
+    email: string | null;
     createdAt: Date;
     status: 'pending' | 'active' | 'inactive';
 }
