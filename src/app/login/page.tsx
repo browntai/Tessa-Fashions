@@ -22,7 +22,7 @@ import {
 import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { Label } from '@/components/ui/label';
 import { UserRole, UserProfile } from '@/lib/types';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp, collection, getDocs } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -106,20 +106,46 @@ export default function LoginPage() {
     }
     setIsLoading(true);
 
+    const usersCollectionRef = collection(db, 'users');
+    const userSnapshot = await getDocs(usersCollectionRef);
+    const isFirstUser = userSnapshot.empty;
+    
+    const newUserRole = isFirstUser ? 'admin' : role;
+    const newUserStatus = isFirstUser ? 'active' : 'pending';
+
     const userRef = doc(db, 'users', firebaseUser.uid);
     await setDoc(userRef, {
         id: firebaseUser.uid,
-        role: role,
+        role: newUserRole,
         displayName: firebaseUser.displayName || 'New User',
         photoUrl: firebaseUser.photoURL || '',
         createdAt: serverTimestamp(),
-        status: 'pending',
+        status: newUserStatus,
         email: firebaseUser.email || ''
     });
     
-    setPendingMessage("Your access request has been sent. An administrator will review it shortly.");
-    setShowRoleSelection(false);
-    setIsLoading(false);
+    if (newUserStatus === 'pending') {
+        setPendingMessage("Your access request has been sent. An administrator will review it shortly.");
+        setShowRoleSelection(false);
+        setIsLoading(false);
+    } else {
+        // First user is now admin, log them in directly
+        const userProfile: UserProfile = {
+            id: firebaseUser.uid,
+            role: newUserRole,
+            displayName: firebaseUser.displayName || 'New User',
+            photoUrl: firebaseUser.photoURL || '',
+            createdAt: new Date(),
+            status: newUserStatus,
+            email: firebaseUser.email || ''
+        };
+        localStorage.setItem('userId', userProfile.id);
+        localStorage.setItem('userRole', userProfile.role);
+        localStorage.setItem('displayName', userProfile.displayName);
+        localStorage.setItem('photoUrl', userProfile.photoUrl || '');
+        window.dispatchEvent(new Event('storage'));
+        router.push(`/${userProfile.role}`);
+    }
   }
 
   if (isLoading) {
