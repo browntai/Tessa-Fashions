@@ -79,6 +79,7 @@ export function ClothingTable({ data, onEdit, onDelete, isLoading }: ClothingTab
             <TableRow>
               <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
               <TableHead>Name</TableHead>
+              <TableHead>Stock</TableHead>
               <TableHead className="hidden md:table-cell">Category</TableHead>
               <TableHead className="hidden md:table-cell">Price Range</TableHead>
               <TableHead>
@@ -89,7 +90,7 @@ export function ClothingTable({ data, onEdit, onDelete, isLoading }: ClothingTab
           <TableBody>
             {data.length === 0 ? (
                  <TableRow>
-                    <TableCell colSpan={5} className="text-center h-24">
+                    <TableCell colSpan={6} className="text-center h-24">
                         No dresses found. Add a new one to get started.
                     </TableCell>
                 </TableRow>
@@ -108,6 +109,11 @@ export function ClothingTable({ data, onEdit, onDelete, isLoading }: ClothingTab
                 <TableCell className="font-medium">
                   <div className="font-bold">{item.name}</div>
                   <div className="text-xs text-muted-foreground line-clamp-2 md:hidden">{item.description}</div>
+                </TableCell>
+                <TableCell>
+                    <Badge variant={item.totalStock && item.totalStock > 0 ? "default" : "destructive"}>
+                        {item.totalStock ?? 0} in stock
+                    </Badge>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   <Badge variant="outline">{item.category === 'ready-made' ? 'Ready-Made' : 'Tailored'}</Badge>

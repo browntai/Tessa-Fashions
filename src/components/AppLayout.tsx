@@ -32,6 +32,7 @@ const navItems = {
   admin: [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/clothing', label: 'Clothing', icon: Shirt },
+    { href: '/admin/sales', label: 'Sales', icon: ShoppingCart },
     { href: '/admin/users', label: 'Users', icon: Users },
   ],
   'sales-manager': [
@@ -67,6 +68,8 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
     if (item) return item.label;
 
     if (pathname.startsWith('/admin/clothing')) return 'Clothing';
+    if (pathname.startsWith('/admin/sales')) return 'Sales';
+    if (pathname.startsWith('/admin/record-sale')) return 'Record Sale';
     if (pathname.startsWith('/sales-manager/record-sale')) return 'Record Sale';
 
     return 'Dashboard';
@@ -88,7 +91,7 @@ export function AppLayout({ children, role, defaultOpen = true }: AppLayoutProps
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href)}
                     tooltip={{ children: item.label, side: 'right' }}
                   >
                     <Link href={item.href}>

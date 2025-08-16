@@ -76,6 +76,7 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
   
   const tags = form.watch('tags');
   const photoUrl = form.watch('photoUrl');
+  const colors = form.watch('colors');
 
   const handleTagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTags = e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag !== '');
@@ -140,10 +141,13 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
     setIsSubmitting(true);
     try {
         const uploadedPhotoUrl = await uploadImage(data.photoUrl, 'clothing-items');
+        const totalStock = colors.reduce((sum, color) => sum + color.quantity, 0);
+
         const finalData = { 
             ...data, 
             photoUrl: uploadedPhotoUrl,
-            id: initialData?.id || undefined
+            id: initialData?.id || undefined,
+            totalStock: totalStock,
         };
         onSubmit(finalData as ClothingItem);
     } catch (error) {

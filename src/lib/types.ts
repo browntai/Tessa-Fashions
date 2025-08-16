@@ -16,11 +16,14 @@ export type ClothingItem = {
   maxPrice: number;
   colors: ColorQuantity[];
   tags: string[];
+  totalStock?: number;
 };
 
 export type Sale = {
   id: string;
   clothingItemId: string;
+  colorId: string;
+  quantity: number;
   photoUrl: string;
   price: number;
   date: Date;
