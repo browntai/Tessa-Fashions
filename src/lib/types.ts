@@ -24,7 +24,6 @@ export type Sale = {
   clothingItemId: string;
   colorId: string;
   quantity: number;
-  photoUrl: string;
   price: number;
   date: Date;
 };

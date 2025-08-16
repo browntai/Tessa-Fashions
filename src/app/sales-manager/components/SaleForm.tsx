@@ -39,7 +39,7 @@ type SaleFormValues = z.infer<typeof formSchema>;
 
 interface SaleFormProps {
   clothingItems: ClothingItem[];
-  onSubmit: (data: Omit<Sale, 'id' | 'date' | 'photoUrl'>) => void;
+  onSubmit: (data: Omit<Sale, 'id' | 'date'>) => void;
 }
 
 export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
