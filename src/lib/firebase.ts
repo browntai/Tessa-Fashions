@@ -7,7 +7,7 @@ import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCBZlyqt4gKFzE9l9cczYtYIT7fU0TsQM4",
-  authDomain: "wirio-efc97.firebaseapp.com",
+  authDomain: "wirio-efc9t7.firebaseapp.com",
   projectId: "wirio-efc97",
   storageBucket: "wirio-efc97.appspot.com",
   messagingSenderId: "679090595723",
