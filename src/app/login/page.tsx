@@ -88,9 +88,13 @@ export default function LoginPage() {
     try {
         await signInWithPopup(auth, provider);
         // onAuthStateChanged will handle the rest
-    } catch (error) {
-        console.error("Error during Google sign-in:", error);
-        toast({ variant: 'destructive', title: 'Sign-in failed. Please try again.'});
+    } catch (error: any) {
+        if (error.code === 'auth/popup-closed-by-user') {
+             toast({ variant: 'default', title: 'Sign-in cancelled.'});
+        } else {
+            console.error("Error during Google sign-in:", error);
+            toast({ variant: 'destructive', title: 'Sign-in failed. Please try again.'});
+        }
         setIsLoading(false);
     }
   }
