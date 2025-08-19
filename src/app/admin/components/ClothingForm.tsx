@@ -146,10 +146,10 @@ export function ClothingForm({ onSubmit, initialData, onClose }: ClothingFormPro
         const finalData = { 
             ...data, 
             photoUrl: uploadedPhotoUrl,
-            id: initialData?.id || undefined,
+            ...(initialData?.id && { id: initialData.id }),
             totalStock: totalStock,
         };
-        onSubmit(finalData as ClothingItem);
+        onSubmit(finalData as Omit<ClothingItem, 'id'> | ClothingItem);
     } catch (error) {
         toast({
             variant: 'destructive',
