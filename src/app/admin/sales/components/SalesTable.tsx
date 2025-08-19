@@ -13,6 +13,10 @@ import type { Sale, ClothingItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { updateSaleStatus } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+import { CheckCircle } from 'lucide-react';
 
 interface SalesTableProps {
   data: Sale[];
@@ -21,10 +25,29 @@ interface SalesTableProps {
 }
 
 export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) {
+  const { toast } = useToast();
+  
   const getClothingItemInfo = (id: string) => {
     return clothingItems.find((item) => item.id === id);
   };
   
+  const handleCompleteSale = async (saleId: string) => {
+    try {
+        await updateSaleStatus(saleId, 'completed');
+        toast({
+            variant: 'success',
+            title: 'Sale Completed!',
+            description: 'The payment has been marked as completed.'
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Update Failed',
+            description: 'Could not update the sale status. Please try again.'
+        });
+    }
+  };
+
   if (isLoading) {
     return (
         <Card>
@@ -64,12 +87,13 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
                 <TableHead>Amount</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="hidden md:table-cell">Date</TableHead>
+                <TableHead><span className="sr-only">Actions</span></TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={7} className="text-center h-24">
+                        <TableCell colSpan={8} className="text-center h-24">
                             No sales recorded yet.
                         </TableCell>
                     </TableRow>
@@ -110,6 +134,23 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
                             <TableCell className="hidden md:table-cell">
                                 {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(sale.date)}
                             </TableCell>
+                             <TableCell>
+                                {sale.status === 'deposit' && (
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button variant="ghost" size="icon" onClick={() => handleCompleteSale(sale.id)}>
+                                                    <CheckCircle className="h-4 w-4 text-green-500"/>
+                                                    <span className="sr-only">Complete Sale</span>
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>Complete Sale</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                )}
+                            </TableCell>
                         </TableRow>
                     )
                 })}
@@ -119,3 +160,5 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
     </Card>
   );
 }
+
+    
