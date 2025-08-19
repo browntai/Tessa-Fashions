@@ -26,6 +26,8 @@ export type Sale = {
   quantity: number;
   price: number;
   date: Date;
+  status: 'completed' | 'deposit';
+  depositAmount?: number;
 };
 
 export type TailoredOrder = {

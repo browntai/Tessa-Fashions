@@ -24,15 +24,31 @@ import {
 import type { ClothingItem, Sale } from '@/lib/types';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
 
 const formSchema = z.object({
   clothingItemId: z.string().min(1, 'Please select a dress.'),
   colorId: z.string().min(1, 'Please select a color.'),
   quantity: z.coerce.number().min(1, 'Quantity must be at least 1.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
-}).refine(data => data.quantity > 0, {
-    message: 'Quantity must be greater than 0',
-    path: ['quantity']
+  isDeposit: z.boolean().default(false),
+  depositAmount: z.coerce.number().optional(),
+}).refine(data => {
+    if (data.isDeposit) {
+        return data.depositAmount && data.depositAmount > 0;
+    }
+    return true;
+}, {
+    message: 'Deposit amount must be a positive number.',
+    path: ['depositAmount']
+}).refine(data => {
+    if (data.isDeposit && data.depositAmount) {
+        return data.depositAmount < data.price;
+    }
+    return true;
+}, {
+    message: 'Deposit cannot be more than the total price.',
+    path: ['depositAmount']
 });
 
 type SaleFormValues = z.infer<typeof formSchema>;
@@ -53,14 +69,23 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
       colorId: '',
       quantity: 1,
       price: 0,
+      isDeposit: false,
+      depositAmount: 0,
     },
   });
+
+  const isDeposit = form.watch('isDeposit');
 
   const handleDressChange = (itemId: string) => {
     form.setValue('clothingItemId', itemId);
     form.setValue('colorId', '');
     const item = clothingItems.find(i => i.id === itemId);
-    setSelectedItem(item || null);
+    if(item) {
+        setSelectedItem(item);
+        form.setValue('price', item.maxPrice); // Default to max price
+    } else {
+        setSelectedItem(null);
+    }
   }
 
   const selectedColorId = form.watch('colorId');
@@ -68,7 +93,15 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
 
   const processSubmit = async (data: SaleFormValues) => {
     setIsSubmitting(true);
-    await onSubmit(data);
+    const finalSaleData: Omit<Sale, 'id' | 'date'> = {
+        clothingItemId: data.clothingItemId,
+        colorId: data.colorId,
+        quantity: data.quantity,
+        price: data.price,
+        status: data.isDeposit ? 'deposit' : 'completed',
+        ...(data.isDeposit && { depositAmount: data.depositAmount }),
+    };
+    await onSubmit(finalSaleData);
     setIsSubmitting(false);
     form.reset();
     setSelectedItem(null);
@@ -159,10 +192,51 @@ export function SaleForm({ clothingItems, onSubmit }: SaleFormProps) {
                 <FormControl>
                   <Input type="number" placeholder="0.00" {...field} />
                 </FormControl>
+                 <FormDescription>
+                    {selectedItem && `Price Range: Ksh${selectedItem.minPrice} - Ksh${selectedItem.maxPrice}`}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
+
+          <FormField
+            control={form.control}
+            name="isDeposit"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                <div className="space-y-0.5">
+                  <FormLabel>Record as Deposit</FormLabel>
+                  <FormDescription>
+                    Enable if the customer is paying a deposit.
+                  </FormDescription>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        
+          {isDeposit && (
+             <FormField
+                control={form.control}
+                name="depositAmount"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Deposit Amount</FormLabel>
+                    <FormControl>
+                    <Input type="number" placeholder="Amount paid" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+          )}
+
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>
              {isSubmitting ? <Loader2 className="animate-spin" /> : 'Record Sale & Update Inventory'}

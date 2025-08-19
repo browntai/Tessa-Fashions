@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -62,14 +61,15 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
                 <TableHead>Dress Sold</TableHead>
                 <TableHead>Color</TableHead>
                 <TableHead>Quantity</TableHead>
-                <TableHead>Sale Price</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="hidden md:table-cell">Date</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={6} className="text-center h-24">
+                        <TableCell colSpan={7} className="text-center h-24">
                             No sales recorded yet.
                         </TableCell>
                     </TableRow>
@@ -95,7 +95,18 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
                                 <Badge variant="outline">{colorName}</Badge>
                             </TableCell>
                              <TableCell>{sale.quantity}</TableCell>
-                            <TableCell>Ksh{sale.price.toFixed(2)}</TableCell>
+                             <TableCell>
+                                {sale.status === 'deposit' ? (
+                                    <span>Ksh{sale.depositAmount?.toFixed(2)} <span className="text-muted-foreground text-xs">/ Ksh{sale.price.toFixed(2)}</span></span>
+                                ) : (
+                                    <span>Ksh{sale.price.toFixed(2)}</span>
+                                )}
+                            </TableCell>
+                            <TableCell>
+                                <Badge variant={sale.status === 'completed' ? 'default' : 'secondary'}>
+                                    {sale.status === 'completed' ? 'Completed' : 'Deposit'}
+                                </Badge>
+                            </TableCell>
                             <TableCell className="hidden md:table-cell">
                                 {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(sale.date)}
                             </TableCell>
