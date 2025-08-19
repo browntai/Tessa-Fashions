@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { updateSaleStatus } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { CheckCircle } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface SalesTableProps {
   data: Sale[];
@@ -160,5 +161,3 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
     </Card>
   );
 }
-
-    
