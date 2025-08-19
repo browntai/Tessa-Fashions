@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -16,36 +17,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { updateSaleStatus } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { CheckCircle, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { CheckCircle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
 
 interface SalesTableProps {
   data: Sale[];
   clothingItems: ClothingItem[];
   isLoading: boolean;
-  onEdit: (item: Sale) => void;
-  onDelete: (id: string) => void;
 }
 
-export function SalesTable({ data, clothingItems, isLoading, onEdit, onDelete }: SalesTableProps) {
+export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) {
   const { toast } = useToast();
   
   const getClothingItemInfo = (id: string) => {
