@@ -161,5 +161,3 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
     </Card>
   );
 }
-
-    

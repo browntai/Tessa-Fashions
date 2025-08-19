@@ -16,16 +16,36 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { updateSaleStatus } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 interface SalesTableProps {
   data: Sale[];
   clothingItems: ClothingItem[];
   isLoading: boolean;
+  onEdit: (item: Sale) => void;
+  onDelete: (id: string) => void;
 }
 
-export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) {
+export function SalesTable({ data, clothingItems, isLoading, onEdit, onDelete }: SalesTableProps) {
   const { toast } = useToast();
   
   const getClothingItemInfo = (id: string) => {
@@ -136,21 +156,23 @@ export function SalesTable({ data, clothingItems, isLoading }: SalesTableProps) 
                                 {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(sale.date)}
                             </TableCell>
                              <TableCell>
-                                {sale.status === 'deposit' && (
-                                    <TooltipProvider>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <Button variant="ghost" size="icon" onClick={() => handleCompleteSale(sale.id)}>
-                                                    <CheckCircle className="h-4 w-4 text-green-500"/>
-                                                    <span className="sr-only">Complete Sale</span>
-                                                </Button>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p>Complete Sale</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    </TooltipProvider>
-                                )}
+                                <div className="flex items-center gap-2">
+                                    {sale.status === 'deposit' && (
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button variant="ghost" size="icon" onClick={() => handleCompleteSale(sale.id)}>
+                                                        <CheckCircle className="h-4 w-4 text-green-500"/>
+                                                        <span className="sr-only">Complete Sale</span>
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p>Complete Sale</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    )}
+                                </div>
                             </TableCell>
                         </TableRow>
                     )
