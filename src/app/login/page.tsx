@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -20,135 +21,31 @@ import {
 } from '@/components/ui/select';
 import { TessaFashionsLogo } from '@/components/TessaFashionsLogo';
 import { Label } from '@/components/ui/label';
-import { UserRole, UserProfile } from '@/lib/types';
-import { doc, getDoc, setDoc, serverTimestamp, collection, getDocs } from 'firebase/firestore';
-import { db, auth } from '@/lib/firebase';
+import type { UserRole } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal, UserCheck } from 'lucide-react';
-import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged, User } from 'firebase/auth';
 
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [role, setRole] = useState<UserRole | ''>('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [showRoleSelection, setShowRoleSelection] = useState(false);
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        // User is signed in, see if they are in our DB
-        const userRef = doc(db, 'users', user.uid);
-        const userSnap = await getDoc(userRef);
-        if (userSnap.exists()) {
-          const userProfile = userSnap.data() as UserProfile;
-          if (userProfile.status === 'active') {
-             // Store user info and redirect
-             localStorage.setItem('userId', userProfile.id);
-             localStorage.setItem('userRole', userProfile.role);
-             localStorage.setItem('displayName', userProfile.displayName);
-             localStorage.setItem('photoUrl', userProfile.photoUrl || '');
-             window.dispatchEvent(new Event('storage'));
-             router.push(`/${userProfile.role}`);
-          } else {
-            // User is not active, show pending/inactive message
-            setPendingMessage(userProfile.status === 'pending'
-                ? "Your account is still pending approval. Please contact an administrator."
-                : "Your account has been deactivated. Please contact an administrator."
-            );
-            setIsLoading(false);
-          }
-        } else {
-            // New user, show role selection
-            setFirebaseUser(user);
-            setShowRoleSelection(true);
-            setIsLoading(false);
-        }
-      } else {
-        // User is signed out
-        setIsLoading(false);
-        setShowRoleSelection(false);
-        setFirebaseUser(null);
-        localStorage.clear();
-        window.dispatchEvent(new Event('storage'));
-      }
-    });
-
-    return () => unsubscribe();
-  }, [router]);
+  // Since firebase is removed, this page is not functional.
+  // The logic has been removed to prevent crashing.
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    const provider = new GoogleAuthProvider();
-    try {
-        await signInWithPopup(auth, provider);
-        // onAuthStateChanged will handle the rest
-    } catch (error: any) {
-        if (error.code === 'auth/popup-closed-by-user') {
-             toast({ variant: 'default', title: 'Sign-in cancelled.'});
-        } else {
-            console.error("Error during Google sign-in:", error);
-            toast({ variant: 'destructive', title: 'Sign-in failed. Please try again.'});
-        }
-        setIsLoading(false);
-    }
+    toast({ variant: 'destructive', title: 'Feature Not Available', description: 'Firebase has been disconnected.' });
+    setIsLoading(false);
   }
 
   const handleRoleSelection = async () => {
-    if (!firebaseUser) {
-        toast({ variant: 'destructive', title: "No user data found. Please sign in again."});
-        return;
-    }
-    if (!role) {
-        toast({ variant: 'destructive', title: "Please select a role to request access." });
-        return;
-    }
-    setIsLoading(true);
-
-    const usersCollectionRef = collection(db, 'users');
-    const userSnapshot = await getDocs(usersCollectionRef);
-    const isFirstUser = userSnapshot.empty;
-    
-    const newUserRole = isFirstUser ? 'admin' : role;
-    const newUserStatus = isFirstUser ? 'active' : 'pending';
-
-    const userRef = doc(db, 'users', firebaseUser.uid);
-    await setDoc(userRef, {
-        id: firebaseUser.uid,
-        role: newUserRole,
-        displayName: firebaseUser.displayName || 'New User',
-        photoUrl: firebaseUser.photoURL || '',
-        createdAt: serverTimestamp(),
-        status: newUserStatus,
-        email: firebaseUser.email || ''
-    });
-    
-    if (newUserStatus === 'pending') {
-        setPendingMessage("Your access request has been sent. An administrator will review it shortly.");
-        setShowRoleSelection(false);
-        setIsLoading(false);
-    } else {
-        // First user is now admin, log them in directly
-        const userProfile: UserProfile = {
-            id: firebaseUser.uid,
-            role: newUserRole,
-            displayName: firebaseUser.displayName || 'New User',
-            photoUrl: firebaseUser.photoURL || '',
-            createdAt: new Date(),
-            status: newUserStatus,
-            email: firebaseUser.email || ''
-        };
-        localStorage.setItem('userId', userProfile.id);
-        localStorage.setItem('userRole', userProfile.role);
-        localStorage.setItem('displayName', userProfile.displayName);
-        localStorage.setItem('photoUrl', userProfile.photoUrl || '');
-        window.dispatchEvent(new Event('storage'));
-        router.push(`/${userProfile.role}`);
-    }
+    toast({ variant: 'destructive', title: 'Feature Not Available', description: 'Firebase has been disconnected.' });
   }
 
   if (isLoading) {
@@ -179,10 +76,7 @@ export default function LoginPage() {
                     </Alert>
                 </CardContent>
                 <CardFooter>
-                    <Button variant="outline" className="w-full" onClick={async () => {
-                       await auth.signOut();
-                       setPendingMessage(null);
-                    }}>
+                    <Button variant="outline" className="w-full" onClick={() => setPendingMessage(null)}>
                         Back to Login
                     </Button>
                 </CardFooter>
@@ -200,7 +94,7 @@ export default function LoginPage() {
                          <UserCheck className="w-16 h-16 text-primary" />
                     </div>
                     <CardTitle className="font-headline text-3xl">One Last Step</CardTitle>
-                    <CardDescription>Welcome, {firebaseUser?.displayName}! Please select a role to request access.</CardDescription>
+                    <CardDescription>Welcome! Please select a role to request access.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex flex-col space-y-1.5">
@@ -221,10 +115,7 @@ export default function LoginPage() {
                     <Button className="w-full" onClick={handleRoleSelection} disabled={!role || isLoading}>
                         {isLoading ? 'Please wait...' : 'Request Access'}
                     </Button>
-                     <Button variant="outline" className="w-full" onClick={async () => {
-                       await auth.signOut();
-                       setShowRoleSelection(false);
-                    }}>
+                     <Button variant="outline" className="w-full" onClick={() => setShowRoleSelection(false)}>
                         Cancel
                     </Button>
                 </CardFooter>
